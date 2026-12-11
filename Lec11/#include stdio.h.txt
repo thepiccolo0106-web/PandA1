@@ -1,0 +1,112 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <string.h>
+#include <limits.h>
+
+#define TYPE double
+
+typedef struct {
+    int index; 
+    TYPE value;
+} element;
+
+int mycomp(const void *a, const void *b)
+{
+    if (((element *)a)->value > ((element *)b)->value) {
+        return -1;
+    } else if (((element *)a)->value < ((element *)b)->value) {
+        return 1;
+    }
+    return 0;
+}
+
+int main(int argc, char *argv[])
+{
+    double C = 50; // 重さの制約
+    double *weight_list;
+    double *value_list;
+    double *X;
+    double tempd, sum;
+    int tempi;
+    char tempc;
+    int list_length;
+    int work_idx;
+    char work_name[32] = {0};
+
+    int i, j;
+
+    FILE *inputfp;
+
+    // コマンドライン引数から入力ファイル名を取得し，ファイルを開く
+    if (argc == 2)
+    {
+        if ((inputfp = fopen(argv[1], "r")) == NULL)
+        {
+            printf("input file open error: %s, stop.¥n", argv[1]);
+            exit(EXIT_FAILURE); // EXIT_FAILURE は，stdlib.h で定義されている定数（=1)
+        }
+    }
+    else
+    {
+        printf("the number of arguments is not correct. stop.¥n");
+        exit(EXIT_FAILURE); // EXIT_FAILURE は，stdlib.h で定義されている定数（=1)
+    }
+
+    printf("input file: %s¥n", argv[1]);
+
+    // アルバイト情報(work)を読み込む
+    list_length = 0;
+    while (fscanf(inputfp, "%d %s %lf %lf",  &work_idx, work_name, &tempd, &tempd) != EOF)
+        list_length++;
+
+    fseek(inputfp, 0, SEEK_SET); // SEEK_SET はstdio.h で定義されているファイルの先頭を表す定数（=0）
+
+    weight_list = (double *)malloc(list_length * sizeof(double));
+    value_list = (double *)malloc(list_length * sizeof(double));
+    X = (double *)malloc(list_length * sizeof(double));
+    element *vpw_list = (element *)malloc(list_length * sizeof(element));
+
+    for (int i = 0; i < list_length; i++)
+    {
+        X[i] = 0;
+        fscanf(inputfp, "%d %s %lf %lf",  &work_idx, work_name, &(value_list[i]), &(weight_list[i]));
+    }
+
+    // 単位重さあたりの価値を計算
+    for (i=0; i<list_length; i++)
+    { 
+       vpw_list[i].index=i; 
+       vpw_list[i].value = value_list[i]/weight_list[i];
+    }
+
+    // 単位重さあたりの価値を表示
+    printf("[単位重さあたりの価値]¥n");
+    for (i = 0; i < list_length; i++){
+        printf("No.%d: %lf 万円/kg¥n", i+1, vpw_list[i].value);}
+
+    // 単位重さあたりの価値をソート
+    qsort(vpw_list, list_length, sizeof(element), mycomp);
+
+    j=0; sum=0;
+    while (sum<C) {
+        if (weight_list[k]<=c-sum){vpw_list[k]=1; sum=sum+weight[k];}
+        else{vpw_list[k]=(c-sum)/weight[k]; sum=c;}
+        j=j+1;
+    }
+
+    // 結果の表示
+    printf("[各ブロックの割り当て変数]¥n");
+    for (i = 0; i < list_length; i++){
+        printf("No. %d: %lf ¥n", i+1, );}
+
+    printf("[各ブロックの重さ]¥n");
+    for (i = 0; i < list_length; i++){
+        printf("No. %d: %lf kg¥n", i+1, /* 追記箇所[4] */);}
+    
+    // 必ず行うメモリの開放とファイルを閉じる
+    free(weight_list);
+    free(value_list);
+    free(vpw_list);
+    fclose(inputfp);
+}
